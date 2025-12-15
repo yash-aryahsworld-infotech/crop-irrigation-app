@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import './city_input_tab.dart';
 import './gps_input_tab.dart';
 import './manual_lat_lon_tab.dart';
@@ -31,11 +30,11 @@ class LocationInputTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 350, 
+      height: 420, // Increased height for better visual balance
       child: TabBarView(
         controller: tabController,
         // The main screen's listener handles the state reset on tab switch
-        physics: const NeverScrollableScrollPhysics(), 
+        physics: const AlwaysScrollableScrollPhysics(),
         children: [
           CityInputTab(
             cityController: cityController,

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'theme/app_theme.dart';
+import 'Screens/splash_screen.dart';
+import 'Screens/prediction_screen.dart';
 
-import 'Screens/PredictionScreen.dart';
 void main() {
   runApp(const IrrigationApp());
 }
@@ -11,18 +13,19 @@ class IrrigationApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Irrigation Predictor',
-      theme: ThemeData(
-        primarySwatch: Colors.green,
-        appBarTheme: const AppBarTheme(elevation: 0),
-        inputDecorationTheme: InputDecorationTheme(
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-          contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-        ),
-      ),
-      home: const PredictionScreen(),
+      title: 'Smart Irrigation Predictor',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: ThemeMode.light,
+      initialRoute: '/',
+      routes: {
+        '/': (context) => const SplashScreen(),
+        '/home': (context) => const PredictionScreen(),
+      },
     );
   }
 }
 
 // --- SCREEN IMPLEMENTATION ---
+

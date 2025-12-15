@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
-import '../models/prediction_model.dart'; // Assuming this model exists
+import '../models/prediction_model.dart';
+import '../widgets/glass_card.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
+import '../theme/app_text_styles.dart';
+import 'package:shimmer/shimmer.dart';
+
 
 class PredictionResultArea extends StatelessWidget {
   final bool isLoading;
@@ -15,25 +21,44 @@ class PredictionResultArea extends StatelessWidget {
 
   Widget _buildResultRow(String label, String value, IconData icon, {bool isPrimary = false}) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
+      padding: const EdgeInsets.symmetric(vertical: AppTheme.spacingSm),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: isPrimary ? Colors.blue : Colors.green.shade600, size: isPrimary ? 24 : 18),
-          const SizedBox(width: 12),
-          Expanded(
-            flex: 2,
-            child: Text(label, style: TextStyle(fontWeight: FontWeight.w600, fontSize: isPrimary ? 16 : 14)),
+          Container(
+            padding: const EdgeInsets.all(AppTheme.spacingSm),
+            decoration: BoxDecoration(
+              gradient: isPrimary ? AppColors.primaryGradient : AppColors.secondaryGradient,
+              borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+            ),
+            child: Icon(
+              icon,
+              color: AppColors.textOnPrimary,
+              size: isPrimary ? 20 : 16,
+            ),
           ),
+          const SizedBox(width: AppTheme.spacingMd),
           Expanded(
-            flex: 3,
-            child: Text(
-              value, 
-              style: TextStyle(
-                fontWeight: isPrimary ? FontWeight.bold : FontWeight.normal, 
-                color: isPrimary ? Colors.blue.shade800 : Colors.black87,
-                fontSize: isPrimary ? 18 : 14,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: AppTextStyles.labelMedium.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: AppTheme.spacingXs),
+                Text(
+                  value,
+                  style: isPrimary
+                      ? AppTextStyles.h5.copyWith(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.bold,
+                        )
+                      : AppTextStyles.bodyLarge,
+                ),
+              ],
             ),
           ),
         ],
@@ -41,95 +66,299 @@ class PredictionResultArea extends StatelessWidget {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    if (isLoading) {
-      return const Center(
-        child: Padding(
-          padding: EdgeInsets.only(top: 50),
+  Widget _buildShimmerLoading() {
+    return Column(
+      children: [
+        const SizedBox(height: AppTheme.spacingXl),
+        Shimmer.fromColors(
+          baseColor: AppColors.textTertiary.withValues(alpha: 0.3),
+          highlightColor: AppColors.textTertiary.withValues(alpha: 0.1),
           child: Column(
             children: [
-              CircularProgressIndicator(),
-              SizedBox(height: 10),
-              Text('Fetching data and calculating irrigation needs...'),
+              Container(
+                height: 80,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                ),
+              ),
+              const SizedBox(height: AppTheme.spacingMd),
+              Container(
+                height: 60,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                ),
+              ),
+              const SizedBox(height: AppTheme.spacingMd),
+              Container(
+                height: 60,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                ),
+              ),
             ],
           ),
         ),
-      );
+        const SizedBox(height: AppTheme.spacingMd),
+        Text(
+          'Analyzing weather data and calculating irrigation needs...',
+          style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary),
+          textAlign: TextAlign.center,
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (isLoading) {
+      return _buildShimmerLoading();
     }
     
     if (apiError != null) {
       return Padding(
-        padding: const EdgeInsets.only(top: 20),
-        child: Card(
-          color: Colors.red.shade50,
-          elevation: 0,
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Operation Failed', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.red)),
-                const SizedBox(height: 8),
-                Text(apiError!, style: const TextStyle(color: Colors.red)),
-              ],
-            ),
+        padding: const EdgeInsets.only(top: AppTheme.spacingXl),
+        child: GlassCard(
+          backgroundColor: AppColors.error.withValues(alpha: 0.1),
+          borderColor: AppColors.error.withValues(alpha: 0.3),
+          child: Column(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(AppTheme.spacingMd),
+                decoration: BoxDecoration(
+                  color: AppColors.error,
+                  borderRadius: BorderRadius.circular(AppTheme.radiusFull),
+                ),
+                child: const Icon(
+                  Icons.error_outline,
+                  color: AppColors.textOnPrimary,
+                  size: 32,
+                ),
+              ),
+              const SizedBox(height: AppTheme.spacingMd),
+              Text(
+                'Operation Failed',
+                style: AppTextStyles.h6.copyWith(
+                  color: AppColors.error,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: AppTheme.spacingSm),
+              Text(
+                apiError!,
+                style: AppTextStyles.bodyMedium.copyWith(color: AppColors.error),
+                textAlign: TextAlign.center,
+              ),
+            ],
           ),
         ),
       );
     }
 
     if (predictionResult == null) {
-      return const Padding(
-        padding: EdgeInsets.only(top: 50),
-        child: Center(
-          child: Text(
-            'Select a location method and enter field size to get the irrigation prediction.',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.grey),
-          ),
+      return Padding(
+        padding: const EdgeInsets.only(top: AppTheme.spacing2Xl),
+        child: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(AppTheme.spacingXl),
+              decoration: BoxDecoration(
+                gradient: AppColors.primaryGradient.scale(0.2),
+                borderRadius: BorderRadius.circular(AppTheme.radiusFull),
+              ),
+              child: Icon(
+                Icons.water_drop_outlined,
+                size: 64,
+                color: AppColors.primary.withValues(alpha: 0.5),
+              ),
+            ),
+            const SizedBox(height: AppTheme.spacingLg),
+            Text(
+              'Ready to Predict',
+              style: AppTextStyles.h5.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: AppTheme.spacingSm),
+            Text(
+              'Select a location method and enter field size\nto get intelligent irrigation recommendations',
+              textAlign: TextAlign.center,
+              style: AppTextStyles.bodyMedium.copyWith(
+                color: AppColors.textTertiary,
+              ),
+            ),
+          ],
         ),
       );
     }
 
-    // Display Results
-    return Card(
-      elevation: 4,
-      margin: const EdgeInsets.only(top: 30),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Irrigation Prediction Result', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.green)),
-            const Divider(height: 20),
-            
-            _buildResultRow('Location', predictionResult!.weatherLocation, Icons.map),
-            _buildResultRow('Weather', '${predictionResult!.weatherDescription} (${predictionResult!.weatherTemp})', Icons.cloud),
-            _buildResultRow('Field Size', '${predictionResult!.fieldSize} m²', Icons.crop_square),
-            
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.blue.shade50,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: _buildResultRow(
-                '💧 Required Water', 
-                predictionResult!.requiredWater, 
-                Icons.water_drop,
-                isPrimary: true,
-              ),
-            ),
-            
-            const SizedBox(height: 24),
-            const Text('Calculation Reasoning:', style: TextStyle(fontWeight: FontWeight.bold)),
-            Text(predictionResult!.reasoning),
-          ],
+    // Display Results with Premium Design
+    return Column(
+      children: [
+        const SizedBox(height: AppTheme.spacingXl),
+        
+        // Success Icon
+        Container(
+          padding: const EdgeInsets.all(AppTheme.spacingMd),
+          decoration: BoxDecoration(
+            gradient: AppColors.primaryGradient,
+            borderRadius: BorderRadius.circular(AppTheme.radiusFull),
+            boxShadow: AppTheme.glowPrimary(0.4),
+          ),
+          child: const Icon(
+            Icons.check_circle,
+            color: AppColors.textOnPrimary,
+            size: 32,
+          ),
         ),
-      ),
+        
+        const SizedBox(height: AppTheme.spacingLg),
+        
+        Text(
+          'Irrigation Prediction',
+          style: AppTextStyles.h4.copyWith(
+            color: AppColors.primary,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        
+        const SizedBox(height: AppTheme.spacingSm),
+        
+        Text(
+          'AI-powered analysis complete',
+          style: AppTextStyles.bodyMedium.copyWith(
+            color: AppColors.textSecondary,
+          ),
+        ),
+        
+        const SizedBox(height: AppTheme.spacingLg),
+        
+        // Main Result Card
+        GlassCard(
+          borderColor: AppColors.primary.withValues(alpha: 0.3),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildResultRow(
+                'Location',
+                predictionResult!.weatherLocation,
+                Icons.location_on,
+              ),
+              
+              const Divider(height: AppTheme.spacingLg),
+              
+              _buildResultRow(
+                'Weather Conditions',
+                '${predictionResult!.weatherDescription} • ${predictionResult!.weatherTemp}',
+                Icons.wb_sunny,
+              ),
+              
+              const Divider(height: AppTheme.spacingLg),
+              
+              _buildResultRow(
+                'Field Size',
+                '${predictionResult!.fieldSize} m²',
+                Icons.crop_square,
+              ),
+            ],
+          ),
+        ),
+        
+        const SizedBox(height: AppTheme.spacingMd),
+        
+        // Premium Water Requirement Card
+        GlassCard(
+          backgroundColor: AppColors.primary.withValues(alpha: 0.1),
+          borderColor: AppColors.primary.withValues(alpha: 0.4),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(AppTheme.spacingMd),
+                    decoration: BoxDecoration(
+                      gradient: AppColors.primaryGradient,
+                      borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                      boxShadow: AppTheme.glowPrimary(0.3),
+                    ),
+                    child: const Icon(
+                      Icons.water_drop,
+                      color: AppColors.textOnPrimary,
+                      size: 32,
+                    ),
+                  ),
+                  const SizedBox(width: AppTheme.spacingMd),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Required Water',
+                          style: AppTextStyles.labelLarge.copyWith(
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        const SizedBox(height: AppTheme.spacingXs),
+                        Text(
+                          predictionResult!.requiredWater,
+                          style: AppTextStyles.h4.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        
+        const SizedBox(height: AppTheme.spacingLg),
+        
+        // Reasoning Card
+        GlassCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(AppTheme.spacingSm),
+                    decoration: BoxDecoration(
+                      gradient: AppColors.accentGradient,
+                      borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                    ),
+                    child: const Icon(
+                      Icons.insights,
+                      color: AppColors.textOnPrimary,
+                      size: 18,
+                    ),
+                  ),
+                  const SizedBox(width: AppTheme.spacingSm),
+                  Text(
+                    'Analysis',
+                    style: AppTextStyles.h6.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppTheme.spacingMd),
+              Text(
+                predictionResult!.reasoning,
+                style: AppTextStyles.bodyMedium.copyWith(
+                  height: 1.6,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

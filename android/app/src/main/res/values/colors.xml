@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Splash screen colors matching app theme -->
+    <color name="splash_background_start">#14b8a6</color>
+    <color name="splash_background_end">#0ea5e9</color>
+    <color name="splash_background">#0ea5e9</color>
+</resources>
